@@ -1,18 +1,29 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import AuthSuccess from './pages/AuthSuccess';
-import Dashboard from './pages/Dashboard';
-import Integrations from './pages/Integrations';
-import Workflows from './pages/Workflows';
-import WorkflowBuilder from './pages/WorkflowBuilder';
-import Activity from './pages/Activity';
-import Settings from './pages/Settings';
-import Templates from './pages/Templates';
 import LandingPage from './pages/LandingPage';
 import { useAuthStore } from './store/auth';
+
+// Route-level code splitting: the landing page ships only its own code;
+// app/auth pages load on demand instead of in the initial bundle.
+const Layout = lazy(() => import('./components/Layout'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const AuthSuccess = lazy(() => import('./pages/AuthSuccess'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Integrations = lazy(() => import('./pages/Integrations'));
+const Workflows = lazy(() => import('./pages/Workflows'));
+const WorkflowBuilder = lazy(() => import('./pages/WorkflowBuilder'));
+const Activity = lazy(() => import('./pages/Activity'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Templates = lazy(() => import('./pages/Templates'));
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuthStore();
@@ -45,6 +56,7 @@ function AppContent() {
   }
 
   return (
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={user ? <Navigate to="/app" replace /> : <Login />} />
@@ -62,6 +74,7 @@ function AppContent() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 

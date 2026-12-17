@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing Distribution Validator — Bulk Local SEO Data QA Demo</title>
+<meta name="description" content="Working demo of a bulk business-listing validation pipeline: NAP consistency, duplicate detection, category mapping and QA reporting before aggregator submission. Synthetic data only, nothing is submitted.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="brand-mark">§</span> Listing Distribution Validator</div>
+    <nav>
+      <a href="#validator">Validator</a><a href="#pipeline">Pipeline</a><a href="#routes">Routes</a><a href="#pilot">Pilot</a>
+      <a class="nav-cta" href="https://new-portfolio-hazel-eta.vercel.app/" target="_blank" rel="noopener">Portfolio</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">Bulk local SEO · data quality before distribution</p>
+    <h1>Clean listings in.<br><em>Live listings out.</em></h1>
+    <p class="lede">A working validation pipeline for bulk business-listing distribution to Apple Maps, Yelp and Bing Places via data aggregators. It catches bad NAP data, duplicates and unmapped categories <strong>before</strong> submission, so aggregators accept the batch instead of rejecting it row by row.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#validator">Run the validator</a>
+      <a class="btn ghost" href="#pilot">10-location pilot · $299</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>25/25</strong><span>clean demo rows pass</span></div>
+      <div><strong>5/5</strong><span>injected errors caught</span></div>
+      <div><strong>15</strong><span>categories mapped</span></div>
+      <div><strong>18</strong><span>fields per location</span></div>
+    </div>
+    <p class="honest">Honest note: every record here is synthetic and labelled DEMO. Nothing on this page is submitted to any platform. There is no official API that creates bulk unclaimed listings instantly; the legitimate route is aggregator syndication, explained below.</p>
+  </div>
+</section>
+
+<main class="wrap">
+<section id="validator" class="panel">
+  <div class="panel-head">
+    <h2>Validator workspace</h2>
+    <p id="datasetLabel">Loading demo dataset…</p>
+  </div>
+  <div class="controls">
+    <button id="loadClean" class="btn primary" type="button">Load clean demo · 25 rows</button>
+    <button id="loadBroken" class="btn" type="button">Load broken demo · 5 rows</button>
+    <label class="btn file-btn">Upload your CSV<input id="upload" type="file" accept=".csv,text/csv" hidden></label>
+    <button id="downloadTemplate" class="btn" type="button">Download CSV template</button>
+    <button id="downloadQa" class="btn dark" type="button" disabled>Download QA report</button>
+  </div>
+  <details class="paste-box">
+    <summary>Or paste CSV text</summary>
+    <textarea id="paste" rows="6" placeholder="business_name,primary_category,address_line_1,city,state,postal_code,country,phone_e164,website_url,hours,latitude,longitude&#10;Example Plumbing,Plumber,10 Main St,Austin,TX,78701,US,+15550100101,https://example.com,Mon-Fri 09:00-17:00,30.2672,-97.7431"></textarea>
+    <button id="pasteBtn" class="btn" type="button">Validate pasted CSV</button>
+  </details>
+  <p id="status" class="status" role="status"></p>
+  <div class="result-stats">
+    <div><strong id="statRows">–</strong><span>rows checked</span></div>
+    <div><strong id="statPass">–</strong><span>passed</span></div>
+    <div><strong id="statFail">–</strong><span>failed</span></div>
+    <div><strong id="statRate">–</strong><span>pass rate</span></div>
+    <div><strong id="statTime">–</strong><span>validation time</span></div>
+  </div>
+  <div class="table-tools">
+    <label>Show
+      <select id="filter">
+        <option value="ALL">All rows</option>
+        <option value="PASS">Passed only</option>
+        <option value="FAIL">Failed only</option>
+      </select>
+    </label>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Row</th><th>Status</th><th>Business</th><th>City</th><th>Aggregator category</th><th>Errors</th></tr></thead>
+      <tbody id="resultsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="fine">Validation runs entirely in your browser. Uploaded files never leave your device. The same rules run server-side in the production pipeline (Python, stdlib-only).</p>
+</section>
+
+<section class="checks">
+  <h2>What gets checked on every row</h2>
+  <div class="grid">
+    <article><h3>NAP consistency</h3><p>Business name, address, city, state and postal code present and consistently formatted across the batch.</p></article>
+    <article><h3>Phone in E.164</h3><p>International format enforced (+15550100101), so aggregators and maps match the number correctly.</p></article>
+    <article><h3>Duplicate detection</h3><p>Name + postal, phone, and address + postal collisions flagged before they create duplicate listings.</p></article>
+    <article><h3>Category mapping</h3><p>Each primary category mapped to the aggregator taxonomy. Unmapped categories fail loudly, never silently.</p></article>
+    <article><h3>Hours, geo, URLs</h3><p>Opening-hours ranges, latitude/longitude bounds, and https website, logo and cover-image URLs verified.</p></article>
+    <article><h3>QA report</h3><p>Row-by-row pass/fail with exact error reasons, downloadable as CSV for your team to fix at source.</p></article>
+  </div>
+</section>
+
+<section id="pipeline" class="panel">
+  <h2>The 7-stage distribution pipeline</h2>
+  <ol class="stages">
+    <li><strong>Intake</strong><span>Your locations in one CSV, 18-field schema.</span></li>
+    <li><strong>Validation</strong><span>The checks above, run on every row.</span></li>
+    <li><strong>Deduplication</strong><span>Collisions resolved before submission.</span></li>
+    <li><strong>Category mapping</strong><span>Matched to the chosen aggregator taxonomy.</span></li>
+    <li><strong>Submission</strong><span>Data Axle, Localeze and Foursquare syndication.</span></li>
+    <li><strong>Live-URL tracking</strong><span>Weekly checks as listings appear downstream.</span></li>
+    <li><strong>QA report</strong><span>Live URLs per location, gaps named honestly.</span></li>
+  </ol>
+</section>
+
+<section id="routes">
+  <h2>Two honest routes to Apple, Yelp and Bing</h2>
+  <div class="grid two">
+    <article class="route">
+      <h3>A · Aggregator syndication (unclaimed)</h3>
+      <p>One clean submission to Data Axle, TransUnion Localeze and Foursquare flows downstream into directories, maps and apps. Listings stay unclaimed, exactly as requested. Downstream appearance takes roughly 30–90 days and no aggregator guarantees a URL on one specific platform, which is why weekly live-URL tracking is part of the service.</p>
+    </article>
+    <article class="route">
+      <h3>B · Claimed sync (managed)</h3>
+      <p>Listings platforms sync one write to Apple, Bing and Yelp with owner control, faster updates and photo management. Platform APIs (Yelp Data Ingestion, Bing Places, Apple Business) are partner or owner-verification gated, so this route needs claimed listings and a platform subscription.</p>
+    </article>
+  </div>
+  <p class="fine">Anyone promising instant bulk unclaimed listings on all three platforms is either exaggerating aggregator syndication or creating listings that platforms remove. This demo shows the part that actually decides success: data quality.</p>
+</section>
+
+<section id="pilot" class="panel pilot">
+  <h2>Start with a 10-location pilot</h2>
+  <div class="pilot-grid">
+    <div>
+      <p class="price">$299 <span>fixed service fee</span></p>
+      <ul>
+        <li>10 real, owner-authorized locations</li>
+        <li>Full validation, dedupe and category mapping</li>
+        <li>Aggregator submission, fees passed through at cost</li>
+        <li>60 days of weekly live-URL tracking</li>
+        <li>Final QA report with live URLs per location</li>
+      </ul>
+    </div>
+    <div>
+      <p><strong>Bulk after the pilot</strong></p>
+      <ul>
+        <li>50–99 locations · $20 per location</li>
+        <li>100+ locations · $15 per location</li>
+        <li>Data preparation only · $8 per location</li>
+      </ul>
+      <p><strong>To confirm the exact route and total:</strong> country and cities, total volume, and whether each business is authorized by its owner.</p>
+      <a class="btn primary" href="https://new-portfolio-hazel-eta.vercel.app/" target="_blank" rel="noopener">See portfolio</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built by Shehzad Akhtar, Full Stack Developer &amp; Technical Project Manager. Synthetic demo data only; no listings were created or submitted from this page.</p>
+    <p><a href="https://new-portfolio-hazel-eta.vercel.app/" target="_blank" rel="noopener">Portfolio</a> · <a href="https://github.com/shehz-max" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/shehzad-akhter-dev" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

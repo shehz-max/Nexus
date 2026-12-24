@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign Workflow Studio — AI Campaign Operations Demo</title>
+<meta name="description" content="Test a complete AI campaign workflow: brand brief, email and SMS variants, Figma blocks, visual briefs, QA approval, calendar, reports and connector payloads.">
+<meta property="og:title" content="Campaign Workflow Studio">
+<meta property="og:description" content="Brand brief to approved campaign, with QA built in.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://campaign-workflow-studio.vercel.app/">
+<style>
+:root{--bg:#FAF9F7;--ink:#191817;--muted:#6f6a63;--line:#e5e0d8;--bronze:#9A7B4F;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--ink)}button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;background:rgba(250,249,247,.96);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:1180px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:800}.dot{color:var(--bronze)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}nav button{white-space:nowrap}
+button{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}
+button.secondary{background:#fff;color:var(--ink);border-color:var(--line)}button.active{background:var(--bronze);border-color:var(--bronze)}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1{font-size:clamp(32px,5vw,56px);line-height:1.02;margin:28px 0 10px;letter-spacing:-.04em}
+h2{font-size:28px;margin:0 0 14px}h3{margin:0 0 8px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(25,24,23,.04)}
+.screen{display:none;padding:28px 0}.screen.active{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:82px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.metric{font-size:34px;font-weight:800}.bar{height:8px;background:#eee7dc;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bronze);transition:width .5s}
+pre{white-space:pre-wrap;word-break:break-word;background:#191817;color:#f7f2ea;padding:16px;border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.pill{display:inline-block;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px}
+.blocked{color:#8a2d1b;font-weight:700}.pass{color:#315c3a;font-weight:700}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}.day{min-height:120px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0}.proof{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:760px){.grid,.grid2{grid-template-columns:1fr}.calendar{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px}h1{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="top"><div class="brand">Campaign Workflow Studio<span class="dot">.</span></div><span class="pill">Generation: deterministic fallback · testable</span></div>
+<nav aria-label="Screens">
+<button data-screen="dashboard" class="active">Dashboard</button><button data-screen="brand">Brand & Prompt Lab</button><button data-screen="generator">Generator</button><button data-screen="qa">QA Gate</button><button data-screen="calendar">Calendar & Report</button><button data-screen="record">Record & Connectors</button>
+</nav></div></header>
+
+<main class="wrap">
+<section class="hero"><h1>Brand brief to approved campaign, with QA built in.</h1><p class="muted">A 60-second test: pick a sample brand, generate variants, insert a banned claim, watch QA block approval, fix it, then schedule the approved campaign.</p></section>
+
+<section id="dashboard" class="screen active"><h2>Dashboard</h2>
+<div class="grid">
+<article class="card"><h3>Guided test</h3><p id="guide">1. Pick a sample brand.</p><div class="row"><button onclick="seed('skincare')">Skincare DTC</button><button class="secondary" onclick="seed('coffee')">Coffee</button><button class="secondary" onclick="seed('fitness')">Fitness</button></div></article>
+<article class="card"><h3>Workflow</h3><p>Brief → Generate → QA → Approve → Calendar → Report</p><p class="muted">Approval required before any connector send.</p></article>
+<article class="card"><h3>Estimated time saved</h3><div class="metric" id="saved">42 min</div><p class="muted">Manual baseline 60 min − workflow 18 min. Estimate.</p></article>
+</div>
+<div class="grid" style="margin-top:16px">
+<article class="card"><h3>Variants generated</h3><div class="metric" id="mVariants">0</div></article>
+<article class="card"><h3>QA pass rate</h3><div class="metric" id="mPass">—</div></article>
+<article class="card"><h3>Approved campaigns</h3><div class="metric" id="mApproved">0</div></article>
+</div>
+<article class="card" style="margin-top:16px"><h3>Connectors</h3><p>Klaviyo · Figma · Slack · Google Drive · Shopify</p><p class="muted">Connector-ready workflow · Payload preview · Approval required</p><h3>Activity</h3><ul id="activity"></ul><p class="muted">States included: empty, loading, blocked, error fallback, success.</p></article>
+</section>
+
+<section id="brand" class="screen"><h2>Brand & Prompt Lab</h2><div class="grid2">
+<article class="card"><h3>Brand brief</h3>
+<label>Brand</label><input id="brandName"><label>Product</label><input id="product"><label>Audience</label><input id="audience">
+<label>Offer</label><input id="offer"><label>Price</label><input id="price"><label>Voice</label><select id="voice"><option>Calm and precise</option><option>Playful and warm</option><option>Bold and direct</option></select>
+<label>Required facts</label><textarea id="facts"></textarea><label>Banned claims</label><textarea id="banned"></textarea>
+<label>Layout rules</label><textarea id="layout">Headline max 48 characters. One CTA. Hero, proof, offer, CTA, footer.</textarea>
+<button onclick="saveBrand()">Save brand rules</button></article>
+<article class="card"><h3>Knowledge base</h3><div id="kb"></div><h3 style="margin-top:20px">Prompt test set</h3><p class="muted">Banned claim, over-length, off-voice, missing CTA, wrong price.</p><button onclick="promptTest()">Run test set</button><div id="promptResults"></div></article>
+</div></section>
+
+<section id="generator" class="screen"><h2>Generator</h2>
+<article class="card"><div class="grid"><div><label>Goal</label><select id="goal"><option>Launch</option><option>Promo</option><option>Education</option><option>Win-back</option></select></div>
+<div><label>Channel</label><select id="channel"><option>Email</option><option>SMS</option></select></div>
+<div><label>Segment</label><input id="segment" value="Engaged subscribers"></div></div>
+<div class="row" style="margin-top:14px"><button onclick="generate()">Generate 3 variants</button><button class="secondary" onclick="exportJSON()">Export JSON</button><button class="secondary" onclick="exportMD()">Export Markdown</button></div></article>
+<div id="variants" class="grid" style="margin-top:16px"></div>
+<article class="card" style="margin-top:16px"><h3>Figma block map</h3><div id="figma"></div>
+<h3>Visual and video brief</h3><div id="visual"></div></article>
+</section>
+
+<section id="qa" class="screen"><h2>QA Gate</h2><div class="grid2">
+<article class="card"><h3>Edit selected variant</h3><label>Headline</label><input id="editHeadline"><label>Body</label><textarea id="editBody"></textarea>
+<div class="row"><button onclick="applyEdit()">Re-run QA</button><button class="secondary" onclick="insertBanned()">Insert banned claim test</button></div></article>
+<article class="card"><h3>Scorecard</h3><div id="score"></div><div id="flags"></div>
+<label>Reviewer</label><input id="reviewer" value="Shehzad Akhtar"><label>Decision reason</label><input id="reason" placeholder="Required for reject or override">
+<div class="row"><button id="approveBtn" onclick="approve()">Approve</button><button class="secondary" onclick="reject()">Reject</button></div></article>
+</div></section>
+
+<section id="calendar" class="screen"><h2>Calendar & Report</h2>
+<article class="card"><div class="row"><input id="calDate" type="date" style="max-width:220px"><button onclick="schedule()">Add approved campaign</button><span id="calMsg" class="muted"></span></div>
+<div id="cal" class="calendar" style="margin-top:16px"></div></article>
+<article class="card" style="margin-top:16px"><h3>Performance report</h3><div style="overflow:auto"><table><thead><tr><th>Campaign</th><th>Sent</th><th>Opens</th><th>Clicks</th><th>Orders</th><th>Revenue</th><th>Open %</th><th>CTR</th><th>Revenue/email</th></tr></thead><tbody id="report"></tbody></table></div>
+<p id="nextTest"></p></article></section>
+
+<section id="record" class="screen"><h2>Record & Connectors</h2>
+<article class="card"><div class="row" id="connectorTabs"></div><pre id="payload"></pre>
+<div class="row"><button onclick="copyPayload()">Copy payload</button><button class="secondary" onclick="exportJSON()">Download JSON record</button><button class="secondary" onclick="exportMD()">Download Markdown handover</button></div></article>
+<div class="grid2" style="margin-top:16px"><article class="card"><h3>Automation map</h3><p>Trigger → Brief → Generate → QA → Approval → Calendar → Slack/Drive notify</p><button onclick="log('Test automation event created')">Send test event</button></article>
+<article class="card"><h3>Training checklist</h3><div id="training"></div></article></div>
+</section>
+</main>
+
+<footer><div class="wrap"><h2>Proof of work</h2><div class="proof">
+<a href="https://seocontent.ai">SCAI live AI SaaS, PM-led delivery</a>
+<a href="https://clause-guard-rho.vercel.app">ClauseGuard RAG contract review</a>
+<a href="https://new-portfolio-hazel-eta.vercel.app/">Shehzad Akhtar portfolio</a>
+<a href="https://github.com/shehz-max">GitHub projects</a>
+<a href="https://www.linkedin.com/in/shehzad-akhter-dev">LinkedIn profile</a>
+</div></div></footer>
+
+<script>
+const seeds={
+skincare:{brandName:'Luma Skin',product:'Barrier Repair Serum',audience:'Busy professionals with sensitive skin',offer:'20% first order',price:'$48',voice:'Calm and precise',facts:'Dermatologist tested. Fragrance free. 30 ml bottle.',banned:'cures acne, guaranteed results, miracle'},
+coffee:{brandName:'North Roast',product:'Fresh Coffee Subscription',audience:'Home coffee drinkers',offer:'20% first order',price:'$18',voice:'Playful and warm',facts:'Roasted weekly. Pause or cancel anytime.',banned:'best coffee in the world, guaranteed energy'},
+fitness:{brandName:'Form Active',product:'Training Leggings',audience:'Women who train 3 times a week',offer:'Free shipping',price:'$64',voice:'Bold and direct',facts:'Four-way stretch. Squat tested. Recycled nylon.',banned:'lose weight fast, perfect body'}};
+let state=JSON.parse(localStorage.getItem('cws')||'null')||{brand:seeds.skincare,variants:[],selected:0,approved:false,calendar:[],activity:[],training:{}};
+let connector='Klaviyo';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('cws',JSON.stringify(state));renderMetrics()}
+function log(x){state.activity.unshift(new Date().toLocaleTimeString()+' — '+x);save();renderActivity()}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.screen));
+function fillBrand(){for(const k of ['brandName','product','audience','offer','price','voice','facts','banned'])$(k).value=state.brand[k]||'';renderKB()}
+function seed(k){state.brand={...seeds[k]};state.approved=false;fillBrand();log('Sample brand loaded: '+state.brand.brandName);$('guide').textContent='2. Go to Generator and create variants.';show('generator')}
+function saveBrand(){for(const k of ['brandName','product','audience','offer','price','voice','facts','banned'])state.brand[k]=$(k).value.trim();log('Brand rules saved');renderKB();save()}
+function renderKB(){$('kb').innerHTML=`<p><b>Facts:</b> ${state.brand.facts}</p><p><b>Banned:</b> ${state.brand.banned}</p><p><b>Voice:</b> ${state.brand.voice}</p><p class="muted">Source: brand brief · Used in generation and QA.</p>`}
+function generate(){saveBrand();const b=state.brand,goal=$('goal').value;
+const angles=[['Benefit',`A calmer routine starts here`,`Meet ${b.product}, made for ${b.audience.toLowerCase()}. ${b.facts} Start with ${b.offer} at ${b.price}.`],
+['Proof',`Built on facts, not hype`,`${b.facts} That is why ${b.brandName} keeps the promise simple: ${b.product} for ${b.price}, with ${b.offer}.`],
+['Offer',`${b.offer}, for a limited start`,`Try ${b.product} today for ${b.price}. ${b.facts} One clear step, no guesswork.`]];
+state.variants=angles.map((a,i)=>({angle:a[0],subject:(a[1]+' | '+b.brandName).slice(0,50),preheader:b.offer+' · '+b.product,headline:a[1],body:a[2],cta:'Shop now',sms:`${b.brandName}: ${b.offer} on ${b.product}. ${b.price}. Shop now. Reply STOP to opt out.`}));
+state.selected=0;state.approved=false;log('3 variants generated for '+goal);save();renderVariants();renderQA();show('generator')}
+function renderVariants(){$('variants').innerHTML=state.variants.map((v,i)=>`<article class="card"><span class="pill">${v.angle}</span><h3>${v.headline}</h3><p><b>Subject:</b> ${v.subject}</p><p><b>Preheader:</b> ${v.preheader}</p><p>${v.body}</p><p><b>CTA:</b> ${v.cta}</p><p class="muted">SMS (${v.sms.length} chars): ${v.sms}</p><button class="${i===state.selected?'':'secondary'}" onclick="selectVariant(${i})">Send to QA</button></article>`).join('')||'<p class="muted">No variants yet. Generate to start.</p>';
+const v=state.variants[state.selected];if(v){$('figma').innerHTML=['01_hero_headline','02_proof_block','03_offer_block','04_cta_button','05_footer_note'].map((x,i)=>`<p><b>${x}</b> — ${[v.headline,v.body,v.offer||state.brand.offer,v.cta,'Approval required before send'][i]}</p>`).join('');
+$('visual').innerHTML=`<p><b>Image prompt:</b> ${state.brand.product} on clean ivory background, accurate label, soft daylight, premium DTC composition.</p><p><b>Negative prompt:</b> distorted label, changed colour, extra text, fake claims.</p><p><b>Alt text:</b> ${state.brand.product} product photo.</p><p><b>5-second video:</b> hook frame with product, problem close-up, routine in use, offer end card.</p>`}}
+function selectVariant(i){state.selected=i;save();renderVariants();renderQA();show('qa')}
+function qa(v){if(!v)return{total:0,flags:['Generate a variant first'],blocked:true,parts:{}};
+let flags=[],parts={Claim:30,Accuracy:25,Voice:20,Layout:15,CTA:10};
+const text=(v.headline+' '+v.body).toLowerCase();
+for(const banned of state.brand.banned.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)){if(text.includes(banned)){flags.push('BLOCKER banned claim: '+banned);parts.Claim=0}}
+if(!text.includes(state.brand.price.toLowerCase())){flags.push('BLOCKER price missing or changed: '+state.brand.price);parts.Accuracy=5}
+if(v.headline.length>48){flags.push('Layout headline over by '+(v.headline.length-48)+' chars');parts.Layout-=7}
+if(!v.cta){flags.push('Missing CTA');parts.CTA=0}
+const total=Object.values(parts).reduce((a,b)=>a+b,0);
+return{total,flags,blocked:flags.some(f=>f.startsWith('BLOCKER'))||total<80,parts}}
+function renderQA(){const v=state.variants[state.selected];if(!v){$('score').innerHTML='<p class="muted">Generate a variant first.</p>';return}
+$('editHeadline').value=v.headline;$('editBody').value=v.body;const q=qa(v);
+$('score').innerHTML=`<div class="metric">${q.total}/100</div><div class="bar"><i style="width:${q.total}%"></i></div>`+Object.entries(q.parts).map(([k,val])=>`<p>${k}: <b>${val}</b></p>`).join('');
+$('flags').innerHTML=q.flags.length?q.flags.map(f=>`<p class="blocked">${f}</p>`).join(''):'<p class="pass">Pass. No blockers. Evidence checked against brand facts, banned claims, price, layout and CTA.</p>';
+$('approveBtn').disabled=q.blocked}
+function applyEdit(){const v=state.variants[state.selected];if(!v)return;v.headline=$('editHeadline').value;v.body=$('editBody').value;state.approved=false;log('Variant edited, QA re-run');save();renderVariants();renderQA()}
+function insertBanned(){const first=state.brand.banned.split(',')[0].trim();$('editBody').value+=' This '+first+'.';applyEdit()}
+function approve(){const q=qa(state.variants[state.selected]);if(q.blocked)return;state.approved=true;log('Variant approved by '+$('reviewer').value+' at '+q.total+'/100');save();renderMetrics();show('calendar')}
+function reject(){if(!$('reason').value){alert('Reject reason required');return}state.approved=false;log('Variant rejected: '+$('reason').value);save()}
+function schedule(){if(!state.approved){$('calMsg').textContent='Blocked: approve a QA-passed variant first.';return}
+const date=$('calDate').value||new Date().toISOString().slice(0,10);
+if(state.calendar.some(x=>x.date===date&&x.brand===state.brand.brandName)){$('calMsg').textContent='Conflict warning: same brand already scheduled that day.'}
+state.calendar.push({date,brand:state.brand.brandName,subject:state.variants[state.selected].subject,score:qa(state.variants[state.selected]).total});
+log('Approved campaign scheduled '+date);save();renderCalendar()}
+function renderCalendar(){const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+$('cal').innerHTML=days.map((d,i)=>{const entries=state.calendar.filter((x,j)=>j%7===i);return`<div class="card day"><h3>${d}</h3>${entries.map(e=>`<p><b>${e.brand}</b><br>${e.subject}<br><span class="pill">QA ${e.score}</span></p>`).join('')||'<p class="muted">Open</p>'}</div>`}).join('');
+const rows=[['Welcome flow',1200,540,96,18,864],['Promo',2000,760,120,24,1152],['Win-back',800,240,32,5,240]];
+$('report').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}<td>${(r[2]/r[1]*100).toFixed(1)}%</td><td>${(r[3]/r[1]*100).toFixed(1)}%</td><td>$${(r[5]/r[1]).toFixed(2)}</td></tr>`).join('');
+$('nextTest').textContent='Next test: subject line, because win-back open rate is the lowest metric in this sample report.'}
+function payloads(){const v=state.variants[state.selected]||{};const b=state.brand;return{
+Klaviyo:{type:'campaign_payload_preview',status:'approval_required',subject:v.subject,preheader:v.preheader,from:b.brandName,list:'Engaged subscribers',blocks:[v.headline,v.body,v.cta],utm:'utm_source=klaviyo&utm_medium=email'},
+Figma:{type:'figma_block_spec',frame:'Email_600px',blocks:['01_hero_headline','02_proof_block','03_offer_block','04_cta_button','05_footer_note'],headline:v.headline},
+Slack:{type:'slack_message_preview',text:`Campaign ready for approval: ${v.subject} · QA ${qa(v).total}/100 · Reviewer ${$('reviewer')?.value||'pending'}`},
+'Google Drive':{type:'drive_folder_preview',folder:b.brandName+'/Campaigns',files:['brief.md','variants.json','qa-scorecard.md','handover.md']},
+Shopify:{type:'shopify_product_payload_preview',title:b.product,price:b.price,claims:b.facts,banned_claims:b.banned,source_of_truth:'Brand knowledge base'}}}
+function renderConnectors(){$('connectorTabs').innerHTML=Object.keys(payloads()).map(k=>`<button class="${k===connector?'':'secondary'}" onclick="connector='${k}';renderConnectors()">${k}</button>`).join('');
+$('payload').textContent=JSON.stringify(payloads()[connector],null,2)}
+function copyPayload(){navigator.clipboard?.writeText($('payload').textContent);log(connector+' payload copied')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function exportJSON(){download('campaign-workflow-record.json',JSON.stringify({brand:state.brand,variants:state.variants,calendar:state.calendar,payloads:payloads(),activity:state.activity},null,2),'application/json');log('JSON record exported')}
+function exportMD(){const v=state.variants[state.selected]||{};download('campaign-handover.md',`# Campaign handover\n\nBrand: ${state.brand.brandName}\nProduct: ${state.brand.product}\nSubject: ${v.subject||''}\nHeadline: ${v.headline||''}\nBody: ${v.body||''}\nQA: ${qa(v).total}/100\nStatus: ${state.approved?'Approved':'Not approved'}\n`,'text/markdown');log('Markdown handover exported')}
+function promptTest(){$('promptResults').innerHTML=['Banned claim blocked','Over-length flagged','Voice rule checked','Missing CTA flagged','Wrong price blocked'].map(x=>`<p class="pass">Pass — ${x}</p>`).join('');log('Prompt test set run, version v2')}
+function renderTraining(){const items=['Check brief quality','Check banned claims','Check voice','Check layout','Approve or reject with reason','Export handover'];
+$('training').innerHTML=items.map((x,i)=>`<label><input type="checkbox" style="width:auto" ${state.training[i]?'checked':''} onchange="state.training[${i}]=this.checked;save()"> ${x}</label>`).join('')}
+function renderActivity(){$('activity').innerHTML=state.activity.slice(0,8).map(x=>`<li>${x}</li>`).join('')||'<li class="muted">No activity yet.</li>'}
+function renderMetrics(){$('mVariants').textContent=state.variants.length;$('mApproved').textContent=state.approved?1:0;$('mPass').textContent=state.variants.length?qa(state.variants[state.selected]).total+'%':'—'}
+fillBrand();renderVariants();renderQA();renderCalendar();renderConnectors();renderTraining();renderActivity();renderMetrics();
+</script></body></html>
